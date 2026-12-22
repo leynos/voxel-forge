@@ -20,7 +20,7 @@ desktop = [
 dev = [
     "hypothesis>=6.0.0,<7.0.0",
     "pytest>=8.4.0",
-    "ruff>=0.12.0",
+    "ruff>=0.17.7",
 ]
 
 [project.scripts]
@@ -51,6 +51,7 @@ pythonpath = ["src"]
 testpaths = ["tests"]
 
 [tool.ruff]
+required-version = ">=0.17.7"
 line-length = 88
 preview = true
 target-version = "py311"

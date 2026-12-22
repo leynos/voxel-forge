@@ -106,7 +106,7 @@ async def _handle_scene_post(payload: str) -> tuple[bytes, bytes]:
             "name": scene.name,
             "blocks": blocks,
         }).encode()
-    except Exception as exc:  # ruff: ignore[blind-except]  # any bad payload answers 400
+    except Exception as exc:  # ruff: ignore[catch-exception-or-base-exception]  # any bad payload answers 400
         return _STATUS_BAD_REQUEST, json.dumps({"error": str(exc)}).encode()
     return _STATUS_OK, body
 

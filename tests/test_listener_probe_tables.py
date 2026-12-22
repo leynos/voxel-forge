@@ -235,7 +235,7 @@ def _write_proc(
 @contextlib.contextmanager
 def _probe_at(
     tcp_text: str, owned_inodes: set[int] = frozenset()
-) -> cabc.Iterator[None]:
+) -> cabc.Generator[None]:
     """Point the probe at a synthetic ``/proc`` for the duration of a block.
 
     A context manager rather than the ``monkeypatch`` fixture, because these are

@@ -60,7 +60,7 @@ class FileActionsMixin:
         path = Path(path_str)
         try:
             self._set_scene(_load_scene(path), path)
-        except Exception as exc:  # ruff: ignore[blind-except]  # Report any failure to the user.
+        except Exception as exc:  # ruff: ignore[catch-exception-or-base-exception]  # Report any failure to the user.
             QMessageBox.critical(self, "เปิดไม่สำเร็จ", str(exc))
 
     def _new_scene(self) -> None:
@@ -139,5 +139,5 @@ class FileActionsMixin:
             return
         try:
             self._set_scene(import_vox(path_str))
-        except Exception as exc:  # ruff: ignore[blind-except]  # Report any failure to the user.
+        except Exception as exc:  # ruff: ignore[catch-exception-or-base-exception]  # Report any failure to the user.
             QMessageBox.critical(self, "นำเข้าไม่สำเร็จ", str(exc))

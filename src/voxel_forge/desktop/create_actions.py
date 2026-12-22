@@ -42,7 +42,7 @@ class CreateActionsMixin:
         """Replace the scene with the built model, reporting failures in a dialog."""
         try:
             self._set_scene(options.builder(name, resolution))
-        except Exception as exc:  # ruff: ignore[blind-except]  # Report any failure to the user.
+        except Exception as exc:  # ruff: ignore[catch-exception-or-base-exception]  # Report any failure to the user.
             QMessageBox.critical(self, "สร้างไม่สำเร็จ", str(exc))
 
     def _build_tree_preset(self, resolution: int) -> None:

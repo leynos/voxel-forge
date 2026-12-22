@@ -162,7 +162,7 @@ def _edit_scene(
     scene_name: str,
     *,
     operation: SceneOperation,
-) -> cabc.Iterator[VoxelScene]:
+) -> cabc.Generator[VoxelScene]:
     """Lock the entire edit and publish only after successful mutation.
 
     The lookup goes through :func:`resolve_scene` with the caller's

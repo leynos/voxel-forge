@@ -86,7 +86,7 @@ class EditorSocket:
 
 
 @contextlib.contextmanager
-def probe_lock(lock: threading.RLock) -> cabc.Iterator[bool]:
+def probe_lock(lock: threading.RLock) -> cabc.Generator[bool]:
     """Bound a non-blocking lock probe, e.g. ``with probe_lock(lock) as available``.
 
     Release only a lock this thread acquired; another thread's ownership stays

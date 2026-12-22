@@ -185,7 +185,7 @@ def voxelforge_export_vox(scene_name: str = "", output_path: str = "") -> str:
 def voxelforge_export_obj(
     scene_name: str = "",
     output_path: str = "",
-    merge_boxes: bool = True,  # ruff: ignore[boolean-type-hint-positional-argument, boolean-default-value-positional-argument]  # MCP schema
+    merge_boxes: bool = True,  # ruff: ignore[boolean-annotated-positional-parameter, boolean-positional-parameter-default]  # MCP schema
 ) -> str:
     """Export to Wavefront .obj — merge_boxes=true merges adjacent voxels (recommended).
 

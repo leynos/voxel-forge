@@ -103,7 +103,7 @@ class VoxelScene:
     # server, the editor bridge, and the procedural builders all pass the
     # coordinates positionally.
     # pylint: disable=R0913,R0917  # flat coordinate signatures are the contract
-    def place(  # ruff: ignore[too-many-arguments, too-many-positional-arguments]  # flat signature is the public contract
+    def place(  # ruff: ignore[too-many-parameters, too-many-positional-parameters]  # flat signature is the public contract
         self, x: int, y: int, z: int, color: str = "1", layer_index: int | None = None
     ) -> None:
         """
@@ -185,7 +185,7 @@ class VoxelScene:
                 return True
         return False
 
-    def fill_box(  # ruff: ignore[too-many-arguments, too-many-positional-arguments]  # flat signature is the public contract
+    def fill_box(  # ruff: ignore[too-many-parameters, too-many-positional-parameters]  # flat signature is the public contract
         self,
         x1: int,
         x2: int,

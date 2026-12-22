@@ -8,7 +8,7 @@ from voxel_forge.scene_boundary import SceneOperation
 
 @server.mcp.tool()
 # pylint: disable-next=too-many-arguments,too-many-positional-arguments  # MCP schema
-def voxelforge_place_block(  # ruff: ignore[too-many-arguments, too-many-positional-arguments]  # MCP tool schema
+def voxelforge_place_block(  # ruff: ignore[too-many-parameters, too-many-positional-parameters]  # MCP tool schema
     x: int,
     y: int,
     z: int,
@@ -109,7 +109,7 @@ def voxelforge_place_many(blocks_json: str, scene_name: str = "") -> str:
 
 @server.mcp.tool()
 # pylint: disable-next=too-many-arguments,too-many-positional-arguments  # MCP schema
-def voxelforge_fill_box(  # ruff: ignore[too-many-arguments, too-many-positional-arguments]  # MCP tool schema
+def voxelforge_fill_box(  # ruff: ignore[too-many-parameters, too-many-positional-parameters]  # MCP tool schema
     x1: int,
     x2: int,
     y1: int,

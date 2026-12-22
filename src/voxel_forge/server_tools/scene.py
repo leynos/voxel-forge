@@ -169,7 +169,7 @@ def voxelforge_set_active_layer(index: int, scene_name: str = "") -> str:
 
 @server.mcp.tool()
 # pylint: disable-next=too-many-arguments,too-many-positional-arguments  # MCP schema
-def voxelforge_set_palette(  # ruff: ignore[too-many-arguments, too-many-positional-arguments]  # MCP tool schema
+def voxelforge_set_palette(  # ruff: ignore[too-many-parameters, too-many-positional-parameters]  # MCP tool schema
     color_key: str,
     r: int,
     g: int,
