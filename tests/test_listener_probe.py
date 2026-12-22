@@ -86,7 +86,7 @@ def listening_child() -> cabc.Iterator[_ListeningChild]:
 
 
 @contextlib.contextmanager
-def _idle_report() -> cabc.Iterator[ListenerReport]:
+def _idle_report() -> cabc.Generator[ListenerReport]:
     """Probe a child that holds no socket, and stop it afterwards.
 
     The probe reads a live process's tables, so the child has to outlive the

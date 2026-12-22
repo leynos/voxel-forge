@@ -80,7 +80,7 @@ def _run_probe(argv: list[str], *, bridge_env: str | None = None) -> str:
 def test_bridge_starts_only_when_explicitly_requested(
     argv: list[str],
     bridge_env: str | None,
-    is_listening: bool,  # ruff: ignore[boolean-type-hint-positional-argument]  # parametrized row, not a caller-facing flag
+    is_listening: bool,  # ruff: ignore[boolean-annotated-positional-parameter]  # parametrized row, not a caller-facing flag
 ) -> None:
     """The bridge must bind only for ``--bridge`` or ``VOXELFORGE_BRIDGE=1``.
 
@@ -339,7 +339,7 @@ def bridge_state(monkeypatch: pytest.MonkeyPatch) -> _BridgeState:
 )
 def test_scene_edits_follow_the_bridge_state(
     bridge_state: _BridgeState,
-    bridge_running: bool,  # ruff: ignore[boolean-type-hint-positional-argument]  # parametrized row, not a caller-facing flag
+    bridge_running: bool,  # ruff: ignore[boolean-annotated-positional-parameter]  # parametrized row, not a caller-facing flag
     expected_notified: list[str],
 ) -> None:
     """An edit must notify a running bridge, and never start a stopped one.

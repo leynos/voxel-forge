@@ -150,7 +150,7 @@ async def _async_broadcast(payload: dict[str, typ.Any]) -> None:
     for ws in _clients:
         try:
             await ws.send(msg)
-        except Exception:  # ruff: ignore[blind-except]  # a failed peer must not stop the loop
+        except Exception:  # ruff: ignore[catch-exception-or-base-exception]  # a failed peer must not stop the loop
             dead.add(ws)
     _clients.difference_update(dead)
 
