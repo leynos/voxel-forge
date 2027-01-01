@@ -1,5 +1,18 @@
-.PHONY: fmt check-fmt lint lint-python dead-code install-nose duplication \
+# Every uv call goes through the vendored helper, which cleans the environment,
+# uses the global uv cache, runs offline first and goes online at most once. See
+# https://github.com/leynos/shared-actions/tree/main/uv_gate for the contract.
+UV_GATE ?= python3 scripts/uv_gate.py
+UV ?= uv
+# The helper finds uv on PATH, so a caller's UV=/path/to/uv is honoured by putting
+# that uv's directory first on PATH for every recipe.
+export PATH := $(if $(findstring /,$(UV)),$(patsubst %/,%,$(dir $(UV))):)$(PATH)
+.PHONY: prepare fmt check-fmt lint lint-python dead-code install-nose duplication \
         lint-editor typecheck test test-editor markdownlint nixie
+
+.DEFAULT_GOAL := fmt
+
+prepare: ## Install the locked development environment, offline first
+	$(UV_GATE) prepare --inexact
 
 # All gates share caches and must stay sequential, including under make -j.
 .NOTPARALLEL:
@@ -14,20 +27,17 @@ PYTHON_TARGETS := src/voxel_forge tests
 # Managed PyPy 3.12 is PyPy 8; keep the parser version explicit.
 PYLINT_PYTHON ?= pypy@3.12
 PYLINT_VERSION ?= 4.0.9
-PYLINT = uv tool run --managed-python --python $(PYLINT_PYTHON) \
-	--from 'pylint==$(PYLINT_VERSION)' pylint --load-plugins=
+PYLINT = $(UV_GATE) tool --managed-python --python $(PYLINT_PYTHON) --from 'pylint==$(PYLINT_VERSION)' -- pylint --load-plugins=
 DF12_PYTHON ?= 3.14
-DF12_PYTHON_LINTS_REF := v0.4.0
+DF12_PYTHON_LINTS_REF := 1d6c3bba594651823c9ba8e8b40265cae59a1c52
 DF12_PYTHON_LINTS = git+https://github.com/leynos/df12-python-lints.git@$(DF12_PYTHON_LINTS_REF)
 DF12_PYLINT_MESSAGES := R9101,C9102,R9103,R9104,C9105,C9106,C9107,R9108,R9109,R9110,R9111,R9112,C9112
-DF12_PYLINT = uv tool run --managed-python --python $(DF12_PYTHON) \
+DF12_PYLINT = $(UV_GATE) tool --managed-python --python $(DF12_PYTHON) \
 	--from 'pylint==$(PYLINT_VERSION)' --with '$(DF12_PYTHON_LINTS)' \
-	pylint --disable=all --load-plugins=df12_python_lints \
+	-- pylint --disable=all --load-plugins=df12_python_lints \
 	--enable=$(DF12_PYLINT_MESSAGES)
-SKYLOS = uv tool run --managed-python --python $(DF12_PYTHON) \
-	--from 'df12-python-lints[skylos] @ $(DF12_PYTHON_LINTS)' df12-skylos
-DUPLICATION_GATE = uv tool run --managed-python --python $(DF12_PYTHON) \
-	--from '$(DF12_PYTHON_LINTS)' df12-duplication
+SKYLOS = $(UV_GATE) tool --managed-python --python $(DF12_PYTHON) --from 'df12-python-lints[skylos] @ $(DF12_PYTHON_LINTS)' -- df12-skylos
+DUPLICATION_GATE = $(UV_GATE) tool --managed-python --python $(DF12_PYTHON) --from '$(DF12_PYTHON_LINTS)' -- df12-duplication
 
 MARKDOWN_PATHS := \
 	README.md \
@@ -43,29 +53,29 @@ MARKDOWN_PATHS := \
 	docs/lint-standards.md \
 	docs/execplans/readiness-gate.md
 
-fmt:
-	uv run ruff format src tests
-	uv run ruff check --select I --fix src tests
+fmt: prepare
+	$(UV_GATE) run -- ruff format src tests
+	$(UV_GATE) run -- ruff check --select I --fix src tests
 	cd editor && bun run fmt
 
-check-fmt:
-	uv run ruff format --check src tests
+check-fmt: prepare
+	$(UV_GATE) run -- ruff format --check src tests
 
 lint: lint-python dead-code duplication yamllint actionlint
 
-lint-python:
-	uv run ruff check src tests
+lint-python: prepare
+	$(UV_GATE) run -- ruff check src tests
 	$(PYLINT) $(PYTHON_TARGETS)
 	$(DF12_PYLINT) $(PYTHON_TARGETS)
 
 # Interrogate scans each target recursively, subject to its default exclusions.
 INTERROGATE_VERSION ?= 1.7.0
-INTERROGATE_TARGETS ?= $(PYTHON_TARGETS)
+INTERROGATE_TARGETS ?= $(PYTHON_TARGETS) scripts
 # Level 2 prints a MISSED row per undocumented definition, which the
 # `interrogate` recipe below looks for: the rounded percentage alone can pass a
 # lone gap.
 INTERROGATE_FLAGS ?= -vv --fail-under 100
-INTERROGATE ?= uv tool run --from 'interrogate==$(INTERROGATE_VERSION)' interrogate
+INTERROGATE ?= $(UV_GATE) tool --from 'interrogate==$(INTERROGATE_VERSION)' -- interrogate
 
 # Interrogate rounds its percentage to one decimal, so `--fail-under 100` alone
 # can pass a lone gap. This recipe also fails when `grep` finds a MISSED row in
@@ -102,8 +112,8 @@ lint-editor:
 typecheck:
 	cd editor && bun run check:types
 
-test:
-	uv run pytest -q
+test: prepare
+	$(UV_GATE) run -- pytest -q
 
 test-editor:
 	cd editor && bun run test

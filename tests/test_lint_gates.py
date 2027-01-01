@@ -58,17 +58,26 @@ def test_lint_stops_when_any_gate_fails(tmp_path: Path, failed_stage: str) -> No
     """Every blocking stage must stop Make before subsequent tools execute."""
     probe = tmp_path / "uv"
     probe.write_text(
-        '#!/bin/sh\nprintf "%s\\n" "$*" >> "$PROBE_LOG"\n'
+        "#!/bin/sh\n"
+        # The uv helper asks uv where its cache is before anything else.
+        'case "$*" in *"cache dir") printf "%s\\n" "$PROBE_CACHE"; exit 0;; esac\n'
+        'printf "%s\\n" "$*" >> "$PROBE_LOG"\n'
         'case "$*" in *"$PROBE_FAIL"*) exit 1;; esac\n',
         encoding="utf-8",
     )
     probe.chmod(0o700)
     log = tmp_path / "calls.log"
     env = os.environ.copy()
+    # `uv run` exports its own path as UV, which Make would put ahead of the stub.
+    env.pop("UV", None)
+    # An outer `make UV=...` passes the override down through these.
+    for name in ("MAKEFLAGS", "MFLAGS", "MAKEOVERRIDES"):
+        env.pop(name, None)
     env.update(
         PATH=f"{tmp_path}{os.pathsep}{env['PATH']}",
         PROBE_LOG=str(log),
         PROBE_FAIL=failed_stage,
+        PROBE_CACHE=str(tmp_path / "uv-cache"),
     )
 
     returncode, output = _run_make(["lint"], env=env)
