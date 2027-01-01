@@ -12,7 +12,7 @@ export PATH := $(if $(findstring /,$(UV)),$(patsubst %/,%,$(dir $(UV))):)$(PATH)
 .DEFAULT_GOAL := fmt
 
 prepare: ## Install the locked development environment, offline first
-	$(UV_GATE) prepare
+	$(UV_GATE) prepare --inexact
 
 # All gates share caches and must stay sequential, including under make -j.
 .NOTPARALLEL:
