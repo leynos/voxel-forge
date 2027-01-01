@@ -70,6 +70,9 @@ def test_lint_stops_when_any_gate_fails(tmp_path: Path, failed_stage: str) -> No
     env = os.environ.copy()
     # `uv run` exports its own path as UV, which Make would put ahead of the stub.
     env.pop("UV", None)
+    # An outer `make UV=...` passes the override down through these.
+    for name in ("MAKEFLAGS", "MFLAGS", "MAKEOVERRIDES"):
+        env.pop(name, None)
     env.update(
         PATH=f"{tmp_path}{os.pathsep}{env['PATH']}",
         PROBE_LOG=str(log),
